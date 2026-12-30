@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-plum: #3b1c4a;
+  --color-cream: #fff9f0;
+  --font-body: var(--f-quicksand);
+  --font-ui: var(--f-poppins);
+  --font-title: var(--f-pacifico);
+  --font-fancy: var(--f-lobster);
+  --font-head: var(--f-righteous);
+  --font-quote: var(--f-playfair);
+  --font-journal: var(--f-caveat);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-cream);
+    color: var(--color-plum);
+    font-family: var(--font-body);
+    font-weight: 500;
+    overflow-wrap: break-word;
+  }
+  button,
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-plum);
+    outline-offset: 2px;
+  }
+}
+
+@utility field {
+  width: 100%;
+  border-radius: 1rem;
+  border: 2px solid #8a6f98;
+  background: white;
+  padding: 0.75rem 1rem;
+  color: var(--color-plum);
+}
+
+@utility card {
+  border-radius: 1.75rem;
+  padding: 1.25rem;
+}
+
+@keyframes confetti {
+  from {
+    transform: translate3d(0, -12vh, 0) rotate(0);
+    opacity: 1;
+  }
+  to {
+    transform: translate3d(var(--drift), 105vh, 0) rotate(var(--spin));
+    opacity: 0.6;
+  }
+}
+@keyframes pop {
+  50% {
+    transform: scale(1.04);
+  }
+}
+.confetti {
+  animation: confetti var(--time) var(--wait) ease-in both;
+}
+.pop {
+  animation: pop 0.35s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti {
+    display: none;
+  }
+  .pop {
+    animation: none;
+  }
+}
