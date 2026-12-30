@@ -23,7 +23,7 @@ Needs Node 22, Docker and this folder.
 
 1. `npm install`
 2. `bash scripts/practice-stack.sh` then `node scripts/practice-gateway.mjs` (a throwaway practice database)
-3. Copy `.env.example` to `.env.local`; use `http://localhost:54321` and `practice-key`
+3. Copy `.env.example` to `.env.local` (without it, you would be using your real board)
 4. `npm run dev` and open http://localhost:3000
 
 ## Check it
