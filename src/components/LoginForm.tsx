@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-const BUTTON = "font-ui mt-4 min-h-14 w-full rounded-2xl bg-plum px-6 text-lg font-semibold text-white disabled:opacity-70";
+const BUTTON = "mt-4 min-h-14 w-full rounded-full bg-plum px-6 text-lg font-semibold text-white disabled:opacity-70";
 
 export function LoginForm({ linkProblem }: { linkProblem: boolean }) {
   const router = useRouter();
@@ -50,24 +50,24 @@ export function LoginForm({ linkProblem }: { linkProblem: boolean }) {
   }
 
   return (
-    <div className="mt-6">
+    <div className="mt-8 text-left">
       {!sent ? (
         <form onSubmit={sendEmail}>
-          <label htmlFor="email" className="font-ui font-semibold">My email</label>
+          <label htmlFor="email" className="font-semibold">My email</label>
           <input id="email" type="email" required autoComplete="email" value={email}
             onChange={(e) => setEmail(e.target.value)} className="field mt-2 text-lg" />
           <button disabled={busy} className={BUTTON}>{busy ? "Sending…" : "Email me a login link"}</button>
         </form>
       ) : (
         <form onSubmit={checkCode}>
-          <p className="font-bold">If that&rsquo;s the board&rsquo;s email address, a message is on its way. 💌</p>
+          <p className="font-head text-lg font-semibold">If that&rsquo;s the board&rsquo;s email address, a message is on its way.</p>
           <p className="mt-2">Tap the link in it, or type the code here. If nothing arrives, check your spam folder and the spelling of your address.</p>
-          <label htmlFor="code" className="font-ui mt-5 block font-semibold">Code from the email</label>
+          <label htmlFor="code" className="mt-5 block font-semibold">Code from the email</label>
           <input id="code" inputMode="numeric" autoComplete="one-time-code" required value={code}
             onChange={(e) => setCode(e.target.value)} className="field mt-2 text-2xl tracking-[0.2em]" />
           <button disabled={busy} className={BUTTON}>{busy ? "Checking…" : "Open my board"}</button>
           <button type="button" onClick={() => { setSent(false); setCode(""); setProblem(""); }}
-            className="font-ui mt-2 min-h-12 w-full font-semibold underline">
+            className="mt-2 min-h-12 w-full font-semibold underline">
             Use a different email or send again
           </button>
         </form>

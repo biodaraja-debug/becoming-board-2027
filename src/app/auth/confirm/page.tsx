@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Butterfly } from "@/components/Butterfly";
 import { createClient } from "@/lib/supabase/client";
 
 /** Asks for one tap, because some email apps open links by themselves and would use up the login. */
@@ -15,11 +16,12 @@ export default function Confirm() {
   }
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-[#F9703E] p-4">
-      <div className="card w-full max-w-md bg-cream p-7 text-center">
-        <h1 className="font-title text-3xl leading-[1.5]">Welcome back 🦋</h1>
+    <main className="flex min-h-dvh items-center justify-center bg-plum p-4">
+      <div className="card w-full max-w-md px-7 py-10 text-center">
+        <Butterfly className="mx-auto size-14 text-[#C2401A]" />
+        <h1 className="font-title mt-4 text-4xl leading-tight font-medium">Welcome <em>back</em></h1>
         <button onClick={open} disabled={busy}
-          className="font-ui mt-5 min-h-14 w-full rounded-2xl bg-plum px-6 text-lg font-semibold text-white disabled:opacity-70">
+          className="mt-7 min-h-14 w-full rounded-full bg-plum px-6 text-lg font-semibold text-white disabled:opacity-70">
           {busy ? "Opening…" : "Open my board"}
         </button>
       </div>

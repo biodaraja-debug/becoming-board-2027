@@ -5,13 +5,13 @@ export function Celebration() {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-30 overflow-hidden">
       {Array.from({ length: 42 }, (_, i) => (
-        <span key={i} className="confetti absolute top-0 block h-4 w-2.5 rounded-sm"
+        <span key={i} className="confetti absolute top-0 block h-4 w-1 rounded-full"
           style={{
             left: `${(i * 37) % 100}%`,
             background: COLOURS[i % COLOURS.length],
             "--drift": `${((i * 53) % 160) - 80}px`,
             "--spin": `${((i * 97) % 900) + 180}deg`,
-            "--time": `${1.6 + ((i * 29) % 100) / 80}s`,
+            "--time": `${2.2 + ((i * 29) % 100) / 80}s`,
             "--wait": `${((i * 17) % 50) / 100}s`,
           } as React.CSSProperties} />
       ))}

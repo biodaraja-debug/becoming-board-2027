@@ -1,6 +1,11 @@
 "use client";
 
+import {
+  Check, ChevronDown, ChevronLeft, ChevronRight, Flower2, NotebookPen, PenLine, Sprout, Star, TriangleAlert,
+  type LucideIcon,
+} from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Butterfly } from "@/components/Butterfly";
 import { Celebration } from "@/components/Celebration";
 import { PageHeader } from "@/components/PageHeader";
 import { essentialsDone } from "@/lib/calc";
@@ -9,6 +14,7 @@ import {
   DaySaver, EMPTY_TEXTS, unsavedKey,
   type DayBackend, type DayData, type SaveStatus, type TextField,
 } from "@/lib/daySaver";
+import { HabitIcon } from "@/lib/habitIcons";
 import { createClient } from "@/lib/supabase/client";
 import { AREA_COLOURS } from "@/lib/theme";
 
@@ -138,17 +144,17 @@ export function TodayBoard({ userId, timezone, habits }: { userId: string; timez
 
   return (
     <>
-      <PageHeader of="today" title="My Daily Becoming">
-        <div className="mt-1 flex items-center gap-2">
-          <DayButton label="Previous day" onClick={() => goTo(addDays(day, -1))} disabled={day <= FIRST_DAY}>‹</DayButton>
+      <PageHeader of="today" title={<>My Daily <em>Becoming</em></>}>
+        <div className="mt-4 flex items-center gap-2">
+          <DayButton label="Previous day" onClick={() => goTo(addDays(day, -1))} disabled={day <= FIRST_DAY} icon={ChevronLeft} />
           <div className="min-w-0 flex-1 text-center">
-            <p className="font-head text-xl leading-tight">{formatDay(day, { weekday: "long", day: "numeric", month: "long" })}</p>
-            <p className="font-bold">{isToday ? "Today" : "Editing a past day"}</p>
+            <p className="font-head text-xl leading-tight font-semibold">{formatDay(day, { weekday: "long", day: "numeric", month: "long" })}</p>
+            <p className="italic">{isToday ? "Today" : "Editing a past day"}</p>
           </div>
-          <DayButton label="Next day" onClick={() => goTo(addDays(day, 1))} disabled={day >= today}>›</DayButton>
+          <DayButton label="Next day" onClick={() => goTo(addDays(day, 1))} disabled={day >= today} icon={ChevronRight} />
         </div>
         <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
-          <label className="font-ui flex min-h-11 items-center gap-2 text-sm font-semibold">
+          <label className="flex min-h-11 items-center gap-2 text-sm font-semibold">
             Pick a day
             <input type="date" value={day} min={FIRST_DAY} max={today}
               onChange={(e) => {
@@ -158,7 +164,7 @@ export function TodayBoard({ userId, timezone, habits }: { userId: string; timez
               className="min-h-11 rounded-xl bg-white px-3 text-base text-plum" />
           </label>
           {!isToday && (
-            <button onClick={() => goTo(today)} className="font-ui min-h-11 rounded-xl bg-plum px-4 font-semibold text-white">
+            <button onClick={() => goTo(today)} className="min-h-11 rounded-full bg-plum px-4 font-semibold text-white">
               Back to today
             </button>
           )}
@@ -169,18 +175,19 @@ export function TodayBoard({ userId, timezone, habits }: { userId: string; timez
 
       <div className="space-y-5 px-4 pt-3 lg:px-0">
         {day < BOARD_START && (
-          <p className="card bg-[#FFEFC2] font-bold">
-            🌱 This is a practice day. Your essentials start counting on 1 January 2027.
+          <p className="card flex items-center gap-3">
+            <Sprout aria-hidden strokeWidth={1.5} className="size-6 shrink-0" />
+            <span><strong>This is a practice day.</strong> <em>Your essentials start counting on 1 January 2027.</em></span>
           </p>
         )}
 
         {!data ? (
-          <div className="card bg-[#FFF1E9] text-center" role="status">
+          <div className="card text-center" role="status">
             {loadFailed ? (
               <>
                 <p className="font-bold">I couldn&rsquo;t load this day. Your entries are safe.</p>
                 <button onClick={() => { setLoadFailed(false); void load(day); }}
-                  className="font-ui mt-4 min-h-12 rounded-2xl bg-plum px-6 font-semibold text-white">Try again</button>
+                  className="mt-4 min-h-12 rounded-full bg-plum px-6 font-semibold text-white">Try again</button>
               </>
             ) : (
               <p className="font-bold">Opening your day…</p>
@@ -188,11 +195,11 @@ export function TodayBoard({ userId, timezone, habits }: { userId: string; timez
           </div>
         ) : (
           <>
-            <section aria-labelledby="essentials" className="card bg-[#FFF1E9]">
+            <section aria-labelledby="essentials" className="card">
               <div className="flex items-center justify-between gap-3">
-                <h2 id="essentials" className="font-head text-2xl">⭐ My essentials</h2>
-                <p className="font-fancy text-3xl whitespace-nowrap" aria-live="polite">
-                  {done} <span className="text-xl">of {essentials.length}</span>
+                <SectionTitle id="essentials" icon={Star} tint="#FFE1D3">My <em>essentials</em></SectionTitle>
+                <p className="font-title text-4xl font-medium whitespace-nowrap" aria-live="polite">
+                  {done} <span className="text-xl italic">of {essentials.length}</span>
                 </p>
               </div>
               <ul className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -201,18 +208,19 @@ export function TodayBoard({ userId, timezone, habits }: { userId: string; timez
                 ))}
               </ul>
               {essentials.length > 0 && done === essentials.length && (
-                <p className="font-quote mt-4 text-center text-xl font-bold" role="status">
-                  All your essentials are done. I kept my promise to myself. 🦋
+                <p className="font-head mt-5 text-center text-xl font-semibold italic" role="status">
+                  <Butterfly className="mx-auto mb-2 size-9 text-[#C2401A]" />
+                  All your essentials are done. I kept my promise to myself.
                 </p>
               )}
             </section>
 
-            <section aria-labelledby="priorities" className="card bg-[#FFEFC2]">
-              <h2 id="priorities" className="font-head text-2xl">✍️ My three priorities</h2>
+            <section aria-labelledby="priorities" className="card">
+              <SectionTitle id="priorities" icon={PenLine} tint="#FFEFC2">My three <em>priorities</em></SectionTitle>
               <ol className="mt-4 space-y-3">
                 {(["priority_1", "priority_2", "priority_3"] as const).map((field, i) => (
                   <li key={field} className="flex items-center gap-3">
-                    <span aria-hidden className="font-fancy w-6 text-center text-3xl">{i + 1}</span>
+                    <span aria-hidden className="font-title w-6 text-center text-3xl italic">{i + 1}</span>
                     <input aria-label={`Priority ${i + 1}`} value={data.texts[field]}
                       onChange={(e) => write(field, e.target.value)} className="field min-w-0 text-lg" />
                   </li>
@@ -220,15 +228,15 @@ export function TodayBoard({ userId, timezone, habits }: { userId: string; timez
               </ol>
             </section>
 
-            <details className="card group bg-[#FDE3EE]">
+            <details className="card group">
               <summary className="flex min-h-11 list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
                 <span>
-                  <span className="font-head block text-2xl">🌸 Bonus habits</span>
-                  <span className="font-bold">
-                    {extras === 0 ? "Extras for the days they fit" : `${extras} extra ${extras === 1 ? "win" : "wins"} ${isToday ? "today" : "that day"} 🎉`}
+                  <SectionTitle icon={Flower2} tint="#FBD5E5">Bonus <em>habits</em></SectionTitle>
+                  <span className="mt-2 block italic">
+                    {extras === 0 ? "Extras for the days they fit" : `${extras} extra ${extras === 1 ? "win" : "wins"} ${isToday ? "today" : "that day"}`}
                   </span>
                 </span>
-                <span aria-hidden className="text-2xl transition-transform group-open:rotate-180 motion-reduce:transition-none">⌄</span>
+                <ChevronDown aria-hidden strokeWidth={1.5} className="size-7 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
               </summary>
               <ul className="mt-4 grid gap-2 sm:grid-cols-2">
                 {bonuses.map((h) => (
@@ -237,13 +245,13 @@ export function TodayBoard({ userId, timezone, habits }: { userId: string; timez
               </ul>
             </details>
 
-            <section aria-labelledby="journal" className="card bg-[#F0E6FC]">
-              <h2 id="journal" className="font-head text-2xl">📓 My journal</h2>
+            <section aria-labelledby="journal" className="card">
+              <SectionTitle id="journal" icon={NotebookPen} tint="#E9DBFB">My <em>journal</em></SectionTitle>
               {JOURNAL.map(({ field, question }) => (
                 <div key={field} className="mt-4">
-                  <label htmlFor={field} className="font-quote text-lg font-bold">{question}</label>
+                  <label htmlFor={field} className="font-head text-lg font-semibold">{question}</label>
                   <textarea id={field} rows={3} value={data.texts[field]} onChange={(e) => write(field, e.target.value)}
-                    className="field font-journal mt-2 field-sizing-content min-h-28 text-2xl leading-8" />
+                    className="field font-head mt-2 field-sizing-content min-h-28 text-lg leading-8 italic" />
                 </div>
               ))}
             </section>
@@ -255,11 +263,22 @@ export function TodayBoard({ userId, timezone, habits }: { userId: string; timez
   );
 }
 
-function DayButton({ label, children, ...rest }: { label: string; children: string; onClick: () => void; disabled: boolean }) {
+function SectionTitle({ id, icon: Icon, tint, children }: { id?: string; icon: LucideIcon; tint: string; children: React.ReactNode }) {
+  return (
+    <h2 id={id} className="font-head flex items-center gap-3 text-2xl font-semibold">
+      <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-full" style={{ background: tint }}>
+        <Icon strokeWidth={1.5} className="size-5" />
+      </span>
+      <span>{children}</span>
+    </h2>
+  );
+}
+
+function DayButton({ label, icon: Icon, ...rest }: { label: string; icon: LucideIcon; onClick: () => void; disabled: boolean }) {
   return (
     <button aria-label={label} {...rest}
-      className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white pb-1 text-4xl leading-none text-plum disabled:opacity-40">
-      {children}
+      className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white text-plum disabled:opacity-40">
+      <Icon aria-hidden strokeWidth={1.5} className="size-6" />
     </button>
   );
 }
@@ -268,13 +287,16 @@ function HabitButton({ habit, on, onToggle, big }: { habit: Habit; on: boolean; 
   const colour = AREA_COLOURS[habit.area];
   return (
     <button aria-pressed={on} onClick={onToggle}
-      style={{ background: on ? colour.main : "white", borderColor: colour.main }}
-      className={`font-ui flex w-full items-center gap-3 rounded-3xl border-3 px-4 text-left font-semibold ${big ? "min-h-20 text-lg" : "min-h-14"} ${on ? "pop" : ""}`}>
-      <span aria-hidden className={big ? "text-3xl" : "text-2xl"}>{habit.emoji}</span>
+      style={{ background: on ? colour.tint : "white", borderColor: on ? colour.main : undefined }}
+      className={`flex w-full items-center gap-3 rounded-2xl border border-line px-4 text-left ${big ? "min-h-20 text-lg font-semibold" : "min-h-16 font-medium"} ${on ? "pop" : ""}`}>
+      <span aria-hidden style={{ background: on ? colour.main : colour.tint }}
+        className={`flex shrink-0 items-center justify-center rounded-full ${big ? "size-12" : "size-10"}`}>
+        <HabitIcon stored={habit.emoji} strokeWidth={1.5} className={big ? "size-6" : "size-5"} />
+      </span>
       <span className="min-w-0 flex-1 leading-snug">{habit.name}</span>
       <span aria-hidden
-        className={`flex size-9 shrink-0 items-center justify-center rounded-full border-3 border-plum text-xl ${on ? "bg-plum text-white" : "bg-white"}`}>
-        {on ? "✓" : ""}
+        className={`flex size-8 shrink-0 items-center justify-center rounded-full border border-plum ${on ? "bg-plum text-white" : "bg-white"}`}>
+        {on && <Check strokeWidth={2.5} className="size-4" />}
       </span>
     </button>
   );
@@ -284,13 +306,14 @@ function SaveBar({ status, onRetry }: { status: SaveStatus; onRetry: () => void 
   return (
     <div className="sticky top-0 z-10 flex min-h-12 items-center justify-center px-4 pt-2" role="status">
       {status === "error" ? (
-        <div className="flex w-full items-center gap-3 rounded-2xl border-2 border-[#A3122A] bg-white px-4 py-2">
-          <p className="flex-1 text-sm font-bold">⚠️ Not saved yet. What you typed is kept on this device, and I&rsquo;ll keep trying.</p>
-          <button onClick={onRetry} className="font-ui min-h-11 rounded-xl bg-plum px-4 text-sm font-semibold text-white">Try now</button>
+        <div className="flex w-full items-center gap-3 rounded-2xl border border-[#A3122A] bg-white px-4 py-2">
+          <TriangleAlert aria-hidden strokeWidth={1.75} className="size-6 shrink-0 text-[#A3122A]" />
+          <p className="flex-1 text-sm font-semibold">Not saved yet. What you typed is kept on this device, and I&rsquo;ll keep trying.</p>
+          <button onClick={onRetry} className="min-h-11 rounded-full bg-plum px-4 text-sm font-semibold text-white">Try now</button>
         </div>
       ) : status !== "idle" && (
-        <p className="font-ui rounded-full bg-white px-4 py-1 text-sm font-semibold shadow">
-          {status === "saving" ? "Saving…" : "✓ Saved"}
+        <p className="flex items-center gap-1.5 rounded-full border border-line bg-white px-4 py-1 text-sm font-semibold">
+          {status === "saving" ? "Saving…" : <><Check aria-hidden strokeWidth={2.5} className="size-4" />Saved</>}
         </p>
       )}
     </div>

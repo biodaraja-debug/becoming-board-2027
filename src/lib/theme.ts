@@ -1,3 +1,8 @@
+import {
+  BriefcaseBusiness, CalendarDays, Compass, Gem, House, SlidersHorizontal, Sun, Target, WalletMinimal,
+  type LucideIcon,
+} from "lucide-react";
+
 /** Colours come from the Google Sheet. Dashboard, Quarters and Spiritual are a touch adjusted so text is easy to read. */
 export type PageKey =
   | "today" | "dashboard" | "weekly" | "monthly" | "goals" | "quarters" | "money" | "career" | "settings";
@@ -6,7 +11,7 @@ type Page = {
   key: PageKey;
   href: string;
   label: string;
-  emoji: string;
+  icon: LucideIcon;
   main: string;
   /** Text colour that is easy to read on `main`. */
   ink: string;
@@ -19,15 +24,15 @@ const PLUM = "#3B1C4A";
 const WHITE = "#FFFFFF";
 
 export const PAGES: Page[] = [
-  { key: "today", href: "/", label: "Today", emoji: "✅", main: "#F9703E", ink: PLUM, tint: "#FFF1E9" },
-  { key: "dashboard", href: "/dashboard", label: "Dashboard", emoji: "🏠", main: "#D62C71", ink: WHITE, tint: "#FFE3EE", stage: 4 },
-  { key: "weekly", href: "/weekly", label: "Weekly", emoji: "📅", main: "#FFC93C", ink: PLUM, tint: "#FFF4D1", stage: 4 },
-  { key: "monthly", href: "/monthly", label: "Monthly", emoji: "⭐", main: "#12A67C", ink: PLUM, tint: "#D3F4E8", stage: 4 },
-  { key: "goals", href: "/goals", label: "Goals", emoji: "🎯", main: "#0FA3B1", ink: PLUM, tint: "#DDF5F7", stage: 3 },
-  { key: "quarters", href: "/quarters", label: "Quarters", emoji: "🔄", main: "#3366EC", ink: WHITE, tint: "#DCE6FF", stage: 3 },
-  { key: "money", href: "/money", label: "Money", emoji: "💶", main: "#7B2CBF", ink: WHITE, tint: "#F0E6FC", stage: 2 },
-  { key: "career", href: "/career", label: "Career", emoji: "💼", main: "#D7263D", ink: WHITE, tint: "#FFE8DD", stage: 2 },
-  { key: "settings", href: "/settings", label: "Settings", emoji: "⚙️", main: "#D9D3DE", ink: PLUM, tint: "#F3F0F5", stage: 5 },
+  { key: "today", href: "/", label: "Today", icon: Sun, main: "#F9703E", ink: PLUM, tint: "#FFF1E9" },
+  { key: "dashboard", href: "/dashboard", label: "Dashboard", icon: House, main: "#D62C71", ink: WHITE, tint: "#FFE3EE", stage: 4 },
+  { key: "weekly", href: "/weekly", label: "Weekly", icon: CalendarDays, main: "#FFC93C", ink: PLUM, tint: "#FFF4D1", stage: 4 },
+  { key: "monthly", href: "/monthly", label: "Monthly", icon: Gem, main: "#12A67C", ink: PLUM, tint: "#D3F4E8", stage: 4 },
+  { key: "goals", href: "/goals", label: "Goals", icon: Target, main: "#0FA3B1", ink: PLUM, tint: "#DDF5F7", stage: 3 },
+  { key: "quarters", href: "/quarters", label: "Quarters", icon: Compass, main: "#3366EC", ink: WHITE, tint: "#DCE6FF", stage: 3 },
+  { key: "money", href: "/money", label: "Money", icon: WalletMinimal, main: "#7B2CBF", ink: WHITE, tint: "#F0E6FC", stage: 2 },
+  { key: "career", href: "/career", label: "Career", icon: BriefcaseBusiness, main: "#D7263D", ink: WHITE, tint: "#FFE8DD", stage: 2 },
+  { key: "settings", href: "/settings", label: "Settings", icon: SlidersHorizontal, main: "#D9D3DE", ink: PLUM, tint: "#F3F0F5", stage: 5 },
 ];
 
 export const page = (key: PageKey) => PAGES.find((p) => p.key === key)!;

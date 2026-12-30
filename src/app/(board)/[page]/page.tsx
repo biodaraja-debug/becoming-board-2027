@@ -11,11 +11,13 @@ export default async function ComingSoon({ params }: { params: Promise<{ page: s
   return (
     <>
       <PageHeader of={found.key} title={found.label} />
-      <section className="card mx-4 mt-5 text-center lg:mx-0" style={{ background: found.tint }}>
-        <p aria-hidden className="text-5xl">{found.emoji}</p>
-        <h2 className="font-head mt-3 text-xl">This page arrives in Stage {found.stage}</h2>
+      <section className="card mx-4 mt-5 text-center lg:mx-0">
+        <span className="mx-auto flex size-16 items-center justify-center rounded-full" style={{ background: found.tint }}>
+          <found.icon aria-hidden strokeWidth={1.25} className="size-8" />
+        </span>
+        <h2 className="font-head mt-4 text-2xl font-semibold">This page arrives in Stage {found.stage}</h2>
         <p className="mt-2">Your goals, plan and lists are already safe in the database, waiting for it.</p>
-        <Link href="/" className="font-ui mt-5 inline-block rounded-2xl bg-plum px-6 py-3 font-semibold text-white">
+        <Link href="/" className="mt-6 inline-block rounded-full bg-plum px-6 py-3 font-semibold text-white">
           Back to Today
         </Link>
       </section>

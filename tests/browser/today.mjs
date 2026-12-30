@@ -31,8 +31,10 @@ const askForMail = async (page) => {
   await page.getByText("a message is on its way").waitFor();
   return newestMail();
 };
-const noSideScroll = async (page, name) =>
+const noSideScroll = async (page, name) => {
+  assert.doesNotMatch(await page.locator("body").innerText(), /\p{Extended_Pictographic}/u, `${name} shows an emoji`);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} scrolls sideways`);
+};
 
 const phone = await open({ width: 390, height: 844 });
 for (const path of ["/", "/more", "/money"]) {
@@ -53,7 +55,7 @@ assert.equal(await phone.getByLabel("Pick a day").inputValue(), today);
 ok("today uses the board's timezone, not the phone's");
 
 const press = (name) => phone.getByRole("button", { name }).click();
-const saved = () => phone.getByText("✓ Saved").waitFor();
+const saved = () => phone.getByText("Saved", { exact: true }).waitFor();
 const names = ["Morning prayer", "Write my 3", "most important", "Evening prayer", "Scrolling under"];
 await phone.waitForLoadState("networkidle");
 await phone.screenshot({ path: `${out}/today-empty.png`, fullPage: true });

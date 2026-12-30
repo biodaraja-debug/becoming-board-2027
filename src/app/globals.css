@@ -2,14 +2,12 @@
 
 @theme inline {
   --color-plum: #3b1c4a;
-  --color-cream: #fff9f0;
-  --font-body: var(--f-quicksand);
-  --font-ui: var(--f-poppins);
-  --font-title: var(--f-pacifico);
-  --font-fancy: var(--f-lobster);
-  --font-head: var(--f-righteous);
-  --font-quote: var(--f-playfair);
-  --font-journal: var(--f-caveat);
+  --color-cream: #fdfaf6;
+  --color-line: #e6dbe4;
+  --font-body: var(--f-figtree);
+  --font-title: var(--f-bodoni);
+  --font-title--font-variation-settings: "opsz" 18; /* thicker thin strokes, easier to read */
+  --font-head: var(--f-playfair);
 }
 
 @layer base {
@@ -21,7 +19,8 @@
     background: var(--color-cream);
     color: var(--color-plum);
     font-family: var(--font-body);
-    font-weight: 500;
+    font-weight: 400;
+    font-optical-sizing: auto;
     overflow-wrap: break-word;
   }
   button,
@@ -29,23 +28,25 @@
     cursor: pointer;
   }
   :focus-visible {
-    outline: 3px solid var(--color-plum);
+    outline: 2px solid var(--color-plum);
     outline-offset: 2px;
   }
 }
 
 @utility field {
   width: 100%;
-  border-radius: 1rem;
-  border: 2px solid #8a6f98;
+  border-radius: 0.75rem;
+  border: 1px solid #8a6f98;
   background: white;
   padding: 0.75rem 1rem;
   color: var(--color-plum);
 }
 
 @utility card {
-  border-radius: 1.75rem;
-  padding: 1.25rem;
+  border-radius: 1.25rem;
+  border: 1px solid var(--color-line);
+  background: white;
+  padding: 1.5rem 1.25rem;
 }
 
 @keyframes confetti {
@@ -60,7 +61,7 @@
 }
 @keyframes pop {
   50% {
-    transform: scale(1.04);
+    transform: scale(1.02);
   }
 }
 .confetti {

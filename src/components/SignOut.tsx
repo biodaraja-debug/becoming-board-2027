@@ -22,7 +22,7 @@ export function SignOut({ userId }: { userId: string }) {
 
   return (
     <div className="mt-8">
-      <button onClick={signOut} className="font-ui min-h-12 rounded-2xl border-2 border-plum bg-white px-6 font-semibold">
+      <button onClick={signOut} className="min-h-12 rounded-full border border-plum bg-white px-6 font-semibold">
         Sign out on this device
       </button>
       <p role="alert" className="mt-2 font-bold">{problem}</p>
