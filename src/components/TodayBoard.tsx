@@ -1,13 +1,15 @@
 "use client";
 
 import {
-  Check, ChevronDown, ChevronLeft, ChevronRight, Flower2, NotebookPen, PenLine, Sprout, Star, TriangleAlert,
+  Check, ChevronDown, ChevronLeft, ChevronRight, Flower2, NotebookPen, PenLine, Sprout, Star,
   type LucideIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Butterfly } from "@/components/Butterfly";
 import { Celebration } from "@/components/Celebration";
 import { PageHeader } from "@/components/PageHeader";
+import { SaveBar } from "@/components/SaveBar";
+import { SectionTitle } from "@/components/SectionTitle";
 import { essentialsDone } from "@/lib/calc";
 import { addDays, BOARD_START, formatDay, isDay, todayIn, type Day } from "@/lib/dates";
 import {
@@ -263,17 +265,6 @@ export function TodayBoard({ userId, timezone, habits }: { userId: string; timez
   );
 }
 
-function SectionTitle({ id, icon: Icon, colour, children }: { id?: string; icon: LucideIcon; colour: string; children: React.ReactNode }) {
-  return (
-    <h2 id={id} className="font-head flex items-center gap-3 text-2xl font-semibold">
-      <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-full text-white" style={{ background: colour }}>
-        <Icon strokeWidth={1.5} className="size-5" />
-      </span>
-      <span>{children}</span>
-    </h2>
-  );
-}
-
 function DayButton({ label, icon: Icon, ...rest }: { label: string; icon: LucideIcon; onClick: () => void; disabled: boolean }) {
   return (
     <button aria-label={label} {...rest}
@@ -299,23 +290,5 @@ function HabitButton({ habit, on, onToggle, big }: { habit: Habit; on: boolean; 
         {on && <Check strokeWidth={2.5} className="size-4" />}
       </span>
     </button>
-  );
-}
-
-function SaveBar({ status, onRetry }: { status: SaveStatus; onRetry: () => void }) {
-  return (
-    <div className="sticky top-0 z-10 flex min-h-12 items-center justify-center px-4 pt-2" role="status">
-      {status === "error" ? (
-        <div className="flex w-full items-center gap-3 rounded-2xl border border-[#A3122A] bg-white px-4 py-2">
-          <TriangleAlert aria-hidden strokeWidth={1.75} className="size-6 shrink-0 text-[#A3122A]" />
-          <p className="flex-1 text-sm font-semibold">Not saved yet. What you typed is kept on this device, and I&rsquo;ll keep trying.</p>
-          <button onClick={onRetry} className="min-h-11 rounded-full bg-plum px-4 text-sm font-semibold text-white">Try now</button>
-        </div>
-      ) : status !== "idle" && (
-        <p className="flex items-center gap-1.5 rounded-full border border-line bg-white px-4 py-1 text-sm font-semibold">
-          {status === "saving" ? "Saving…" : <><Check aria-hidden strokeWidth={2.5} className="size-4" />Saved</>}
-        </p>
-      )}
-    </div>
   );
 }

@@ -1,40 +1,7 @@
 // Walks through login and the Today page in a real browser, against the practice database.
 // Usage: node tests/browser/today.mjs <folder for screenshots>
 import assert from "node:assert/strict";
-import { chromium } from "playwright-core";
-const out = process.argv[2], base = "http://localhost:3000", mailbox = "http://localhost:54324/api/v1";
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? "/opt/pw-browsers/chromium" });
-const problems = [];
-let offline = false;
-const ok = (name) => console.log("✓", name);
-
-async function open(viewport, extra = {}) {
-  const context = await browser.newContext({ viewport, timezoneId: "America/New_York", ...extra });
-  const page = await context.newPage();
-  page.on("console", (m) => m.type() === "error" && !offline && problems.push(m.text()));
-  page.on("pageerror", (e) => problems.push(String(e)));
-  page.on("request", (r) => !/^(http:\/\/localhost|data:|blob:)/.test(r.url()) && problems.push("outside request " + r.url()));
-  return page;
-}
-const newestMail = async () => {
-  for (let i = 0; i < 20; i++) {
-    const { messages } = await (await fetch(`${mailbox}/messages`)).json();
-    if (messages.length) return (await (await fetch(`${mailbox}/message/${messages[0].ID}`)).json()).HTML;
-    await new Promise((r) => setTimeout(r, 200));
-  }
-};
-const askForMail = async (page) => {
-  await fetch(`${mailbox}/messages`, { method: "DELETE" });
-  await page.goto(`${base}/login`);
-  await page.getByLabel("My email").fill("owner@example.com");
-  await page.getByRole("button", { name: "Email me a login link" }).click();
-  await page.getByText("a message is on its way").waitFor();
-  return newestMail();
-};
-const noSideScroll = async (page, name) => {
-  assert.doesNotMatch(await page.locator("body").innerText(), /\p{Extended_Pictographic}/u, `${name} shows an emoji`);
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} scrolls sideways`);
-};
+import { askForMail, base, browser, network, noSideScroll, ok, open, out, problems } from "./helpers.mjs";
 
 const phone = await open({ width: 390, height: 844 });
 for (const path of ["/", "/more", "/money"]) {
@@ -89,7 +56,7 @@ await press("Previous day");
 await phone.getByText("1 of 5").waitFor();
 ok("past days can be edited separately");
 
-offline = true;
+network.off = true;
 await phone.route("**/rest/v1/**", (r) => (r.request().method() === "GET" ? r.continue() : r.abort()));
 await phone.getByLabel("learn about myself").fill("Words typed while offline");
 await phone.getByText("Not saved yet").waitFor();
@@ -100,7 +67,7 @@ await phone.waitForFunction(() => document.querySelector("#learned")?.value === 
 await phone.unroute("**/rest/v1/**");
 await press("Try now");
 await saved();
-offline = false;
+network.off = false;
 await phone.reload();
 await press("Previous day");
 await phone.waitForFunction(() => document.querySelector("#learned")?.value === "Words typed while offline");

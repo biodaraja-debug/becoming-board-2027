@@ -29,8 +29,8 @@ export const PAGES: Page[] = [
   { key: "monthly", href: "/monthly", label: "Monthly", icon: Gem, main: "#0B6B50", ink: WHITE, tint: "#BFE8DA", stage: 4 },
   { key: "goals", href: "/goals", label: "Goals", icon: Target, main: "#0A6570", ink: WHITE, tint: "#C3E8EC", stage: 3 },
   { key: "quarters", href: "/quarters", label: "Quarters", icon: Compass, main: "#1F3F9E", ink: WHITE, tint: "#C9D6FA", stage: 3 },
-  { key: "money", href: "/money", label: "Money", icon: WalletMinimal, main: "#55198A", ink: WHITE, tint: "#E0CDF5", stage: 2 },
-  { key: "career", href: "/career", label: "Career", icon: BriefcaseBusiness, main: "#9B1628", ink: WHITE, tint: "#F8D0CE", stage: 2 },
+  { key: "money", href: "/money", label: "Money", icon: WalletMinimal, main: "#55198A", ink: WHITE, tint: "#E0CDF5" },
+  { key: "career", href: "/career", label: "Career", icon: BriefcaseBusiness, main: "#9B1628", ink: WHITE, tint: "#F8D0CE" },
   { key: "settings", href: "/settings", label: "Settings", icon: SlidersHorizontal, main: "#5A4A66", ink: WHITE, tint: "#E2DAE8", stage: 5 },
 ];
 

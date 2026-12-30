@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { unsavedKey } from "@/lib/daySaver";
+import { unsavedRowsKey } from "@/lib/rowSaver";
 import { createClient } from "@/lib/supabase/client";
 
 export function SignOut({ userId }: { userId: string }) {
@@ -10,12 +11,12 @@ export function SignOut({ userId }: { userId: string }) {
   const [problem, setProblem] = useState("");
 
   async function signOut() {
-    const key = unsavedKey(userId);
-    if (localStorage.getItem(key) &&
+    const keys = [unsavedKey(userId), unsavedRowsKey(userId)];
+    if (keys.some((key) => localStorage.getItem(key)) &&
       !confirm("Some changes on this device are not saved yet, and signing out deletes them. Sign out anyway?")) return;
     const { error } = await createClient().auth.signOut({ scope: "local" });
     if (error) return setProblem("I couldn't sign you out. Check your internet and try again.");
-    localStorage.removeItem(key);
+    keys.forEach((key) => localStorage.removeItem(key));
     router.replace("/login");
     router.refresh();
   }

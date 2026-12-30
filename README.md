@@ -30,4 +30,4 @@ Needs Node 22, Docker and this folder.
 
 `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
 With the practice database running: `npm run test:security`. With `npm start` running too, and an account for
-`owner@example.com`: `node tests/browser/today.mjs <folder>`.
+`owner@example.com`: `node tests/browser/today.mjs <folder>`, then `node tests/browser/lists.mjs <folder>` for Money and Career.
