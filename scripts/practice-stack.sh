@@ -26,7 +26,7 @@ docker run -d --name bb-auth --network bb -p 9999:9999 \
   -e GOTRUE_MAILER_TEMPLATES_MAGIC_LINK="http://host.docker.internal:54321/templates/magic_link.html" \
   --add-host host.docker.internal:host-gateway supabase/gotrue:v2.200.0 >/dev/null
 for _ in $(seq 40); do curl -sf localhost:9999/health >/dev/null && break; sleep 1; done
-cat supabase/migrations/*.sql | psql_db postgres
+cat supabase/setup.sql | psql_db postgres
 docker run -d --name bb-rest --network bb -p 54330:3000 \
   -e PGRST_DB_URI="postgres://authenticator:$PW@bb-db:5432/postgres" -e PGRST_DB_SCHEMAS=public \
   -e PGRST_DB_ANON_ROLE=anon -e PGRST_JWT_SECRET=$JWT postgrest/postgrest:latest >/dev/null
