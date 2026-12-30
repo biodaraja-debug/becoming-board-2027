@@ -197,7 +197,7 @@ export function TodayBoard({ userId, timezone, habits }: { userId: string; timez
           <>
             <section aria-labelledby="essentials" className="card">
               <div className="flex items-center justify-between gap-3">
-                <SectionTitle id="essentials" icon={Star} tint="#FFE1D3">My <em>essentials</em></SectionTitle>
+                <SectionTitle id="essentials" icon={Star} colour="#B23A12">My <em>essentials</em></SectionTitle>
                 <p className="font-title text-4xl font-medium whitespace-nowrap" aria-live="polite">
                   {done} <span className="text-xl italic">of {essentials.length}</span>
                 </p>
@@ -209,14 +209,14 @@ export function TodayBoard({ userId, timezone, habits }: { userId: string; timez
               </ul>
               {essentials.length > 0 && done === essentials.length && (
                 <p className="font-head mt-5 text-center text-xl font-semibold italic" role="status">
-                  <Butterfly className="mx-auto mb-2 size-9 text-[#C2401A]" />
+                  <Butterfly className="mx-auto mb-2 size-9 text-[#B23A12]" />
                   All your essentials are done. I kept my promise to myself.
                 </p>
               )}
             </section>
 
             <section aria-labelledby="priorities" className="card">
-              <SectionTitle id="priorities" icon={PenLine} tint="#FFEFC2">My three <em>priorities</em></SectionTitle>
+              <SectionTitle id="priorities" icon={PenLine} colour="#8A6000">My three <em>priorities</em></SectionTitle>
               <ol className="mt-4 space-y-3">
                 {(["priority_1", "priority_2", "priority_3"] as const).map((field, i) => (
                   <li key={field} className="flex items-center gap-3">
@@ -231,7 +231,7 @@ export function TodayBoard({ userId, timezone, habits }: { userId: string; timez
             <details className="card group">
               <summary className="flex min-h-11 list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
                 <span>
-                  <SectionTitle icon={Flower2} tint="#FBD5E5">Bonus <em>habits</em></SectionTitle>
+                  <SectionTitle icon={Flower2} colour="#9E1B50">Bonus <em>habits</em></SectionTitle>
                   <span className="mt-2 block italic">
                     {extras === 0 ? "Extras for the days they fit" : `${extras} extra ${extras === 1 ? "win" : "wins"} ${isToday ? "today" : "that day"}`}
                   </span>
@@ -246,7 +246,7 @@ export function TodayBoard({ userId, timezone, habits }: { userId: string; timez
             </details>
 
             <section aria-labelledby="journal" className="card">
-              <SectionTitle id="journal" icon={NotebookPen} tint="#E9DBFB">My <em>journal</em></SectionTitle>
+              <SectionTitle id="journal" icon={NotebookPen} colour="#55198A">My <em>journal</em></SectionTitle>
               {JOURNAL.map(({ field, question }) => (
                 <div key={field} className="mt-4">
                   <label htmlFor={field} className="font-head text-lg font-semibold">{question}</label>
@@ -263,10 +263,10 @@ export function TodayBoard({ userId, timezone, habits }: { userId: string; timez
   );
 }
 
-function SectionTitle({ id, icon: Icon, tint, children }: { id?: string; icon: LucideIcon; tint: string; children: React.ReactNode }) {
+function SectionTitle({ id, icon: Icon, colour, children }: { id?: string; icon: LucideIcon; colour: string; children: React.ReactNode }) {
   return (
     <h2 id={id} className="font-head flex items-center gap-3 text-2xl font-semibold">
-      <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-full" style={{ background: tint }}>
+      <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-full text-white" style={{ background: colour }}>
         <Icon strokeWidth={1.5} className="size-5" />
       </span>
       <span>{children}</span>
@@ -287,15 +287,15 @@ function HabitButton({ habit, on, onToggle, big }: { habit: Habit; on: boolean; 
   const colour = AREA_COLOURS[habit.area];
   return (
     <button aria-pressed={on} onClick={onToggle}
-      style={{ background: on ? colour.tint : "white", borderColor: on ? colour.main : undefined }}
+      style={{ background: on ? colour.main : "white", color: on ? "white" : undefined, borderColor: on ? colour.main : undefined }}
       className={`flex w-full items-center gap-3 rounded-2xl border border-line px-4 text-left ${big ? "min-h-20 text-lg font-semibold" : "min-h-16 font-medium"} ${on ? "pop" : ""}`}>
-      <span aria-hidden style={{ background: on ? colour.main : colour.tint }}
+      <span aria-hidden style={{ background: on ? "white" : colour.tint, color: colour.main }}
         className={`flex shrink-0 items-center justify-center rounded-full ${big ? "size-12" : "size-10"}`}>
         <HabitIcon stored={habit.emoji} strokeWidth={1.5} className={big ? "size-6" : "size-5"} />
       </span>
       <span className="min-w-0 flex-1 leading-snug">{habit.name}</span>
       <span aria-hidden
-        className={`flex size-8 shrink-0 items-center justify-center rounded-full border border-plum ${on ? "bg-plum text-white" : "bg-white"}`}>
+        className={`flex size-8 shrink-0 items-center justify-center rounded-full border ${on ? "border-white bg-white text-plum" : "border-plum bg-white"}`}>
         {on && <Check strokeWidth={2.5} className="size-4" />}
       </span>
     </button>

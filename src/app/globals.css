@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-plum: #3b1c4a;
+  --color-plum: #2a1035;
   --color-cream: #fdfaf6;
-  --color-line: #e6dbe4;
+  --color-line: #d8c8d6;
   --font-body: var(--f-figtree);
   --font-title: var(--f-bodoni);
   --font-title--font-variation-settings: "opsz" 18; /* thicker thin strokes, easier to read */
@@ -36,7 +36,7 @@
 @utility field {
   width: 100%;
   border-radius: 0.75rem;
-  border: 1px solid #8a6f98;
+  border: 1px solid #75588a;
   background: white;
   padding: 0.75rem 1rem;
   color: var(--color-plum);

@@ -1,4 +1,4 @@
-const COLOURS = ["#E6397F", "#F9703E", "#FFC93C", "#12A67C", "#0FA3B1", "#3A6FF7", "#7B2CBF"];
+const COLOURS = ["#9E1B50", "#B23A12", "#C48A00", "#0B6B50", "#0A6570", "#1F3F9E", "#55198A"];
 
 /** A short burst of confetti. It is decoration only, and hidden when reduced motion is on. */
 export function Celebration() {

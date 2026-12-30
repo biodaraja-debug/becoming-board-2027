@@ -13,8 +13,9 @@ const contrast = (a: string, b: string) => {
 
 test.each(PAGES)("$label text is easy to read (4.5 to 1 or better)", ({ main, ink, tint }) => {
   expect(contrast(main, ink)).toBeGreaterThanOrEqual(4.5);
-  expect(contrast(tint, "#3B1C4A")).toBeGreaterThanOrEqual(4.5);
+  expect(contrast(tint, "#2A1035")).toBeGreaterThanOrEqual(4.5);
 });
-test.each(Object.entries(AREA_COLOURS))("%s habit text is easy to read", (_, { main }) => {
-  expect(contrast(main, "#3B1C4A")).toBeGreaterThanOrEqual(4.5);
+test.each(Object.entries(AREA_COLOURS))("%s habit text is easy to read", (_, { main, tint }) => {
+  expect(contrast(main, "#FFFFFF")).toBeGreaterThanOrEqual(4.5);
+  expect(contrast(tint, main)).toBeGreaterThanOrEqual(3); // icons
 });
