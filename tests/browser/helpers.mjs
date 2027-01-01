@@ -10,6 +10,7 @@ export const ok = (name) => console.log("✓", name);
 export async function open(viewport, extra = {}) {
   const context = await browser.newContext({ viewport, timezoneId: "America/New_York", ...extra });
   const page = await context.newPage();
+  page.setDefaultTimeout(8000);
   page.on("console", (m) => m.type() === "error" && !network.off && problems.push(m.text()));
   page.on("pageerror", (e) => problems.push(String(e)));
   page.on("request", (r) => !/^(http:\/\/localhost|data:|blob:)/.test(r.url()) && problems.push("outside request " + r.url()));
