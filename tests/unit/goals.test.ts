@@ -38,7 +38,7 @@ test("quarter numbers only use that quarter, and savings carry forward", () => {
     goals: [goal({ status: "Done" }), goal({}), goal({ quarter: 2 })], startingCents: 280000,
     transactions: [money("2027-01-05", "In", 1000), money("2027-03-31", "Out", 300), money("2027-04-01", "In", 50)],
     applications: [sent("2027-03-31"), sent("2027-04-01"), sent("2027-02-01", "To apply"), sent("2026-12-30")],
-    ticks: [{ habit_id: "e", day: "2027-04-01" }], essentialIds: ["e"],
+    ticks: [{ habit_id: "e", day: "2027-04-01" }], essentials: [{ habit_id: "e", from_day: "2027-01-01", until_day: null }],
   };
   expect(quarterFacts(1, "2027-04-02", data)).toEqual({ begun: true, finished: true, total: 2, done: 1, savings: 280700, sent: 1, essentials: 0 });
   expect(quarterFacts(2, "2027-04-02", data)).toEqual({ begun: true, finished: false, total: 1, done: 0, savings: 280750, sent: 1, essentials: 1 });

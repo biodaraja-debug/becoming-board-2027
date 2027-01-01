@@ -11,6 +11,7 @@ const fonts = [bodoni, playfair, figtree].map((f) => f.variable).join(" ");
 
 export const metadata: Metadata = {
   title: "The 2027 Becoming Board",
+  appleWebApp: { capable: true, title: "Becoming", statusBarStyle: "default" },
   robots: { index: false, follow: false },
 };
 

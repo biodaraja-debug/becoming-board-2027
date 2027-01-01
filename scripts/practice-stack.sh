@@ -7,7 +7,7 @@ PW=practice-only
 JWT=practice-only-secret-with-at-least-32-characters
 docker rm -f bb-db bb-auth bb-rest bb-mail >/dev/null 2>&1 || true
 docker network create bb >/dev/null 2>&1 || true
-docker run -d --name bb-db --network bb -e POSTGRES_PASSWORD=$PW -e JWT_SECRET=$JWT supabase/postgres:17.12.0.012 >/dev/null
+docker run -d --name bb-db --network bb --add-host host.docker.internal:host-gateway -e POSTGRES_PASSWORD=$PW -e JWT_SECRET=$JWT supabase/postgres:17.12.0.012 >/dev/null
 for _ in $(seq 60); do docker logs bb-db 2>&1 | grep -q "PostgreSQL init process complete" && docker exec bb-db pg_isready -h 127.0.0.1 -q && break; sleep 1; done
 psql_db() { docker exec -i -e PGPASSWORD=$PW bb-db psql -h 127.0.0.1 -q -v ON_ERROR_STOP=1 -U "$1" postgres; }
 echo "alter user supabase_auth_admin password '$PW'; alter user authenticator password '$PW';" | psql_db supabase_admin
@@ -27,6 +27,9 @@ docker run -d --name bb-auth --network bb -p 9999:9999 \
   --add-host host.docker.internal:host-gateway supabase/gotrue:v2.200.0 >/dev/null
 for _ in $(seq 40); do curl -sf localhost:9999/health >/dev/null && break; sleep 1; done
 cat supabase/setup.sql | psql_db postgres
+cat supabase/setup-2.sql | psql_db postgres
+# The practice copy must never call the live site.
+echo "update private.reminder_setup set site = 'http://host.docker.internal:3000'" | psql_db postgres
 docker run -d --name bb-rest --network bb -p 54330:3000 \
   -e PGRST_DB_URI="postgres://authenticator:$PW@bb-db:5432/postgres" -e PGRST_DB_SCHEMAS=public \
   -e PGRST_DB_ANON_ROLE=anon -e PGRST_JWT_SECRET=$JWT postgrest/postgrest:latest >/dev/null

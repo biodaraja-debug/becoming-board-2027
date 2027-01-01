@@ -1,5 +1,6 @@
 // Shared by the browser tests: opening pages, logging in, and noticing problems.
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { chromium } from "playwright-core";
 export const out = process.argv[2], base = "http://localhost:3000", mailbox = "http://localhost:54324/api/v1";
 export const browser = await chromium.launch({ executablePath: process.env.CHROMIUM ?? "/opt/pw-browsers/chromium" });
@@ -42,3 +43,7 @@ export async function login(page) {
   await page.getByRole("button", { name: "Open my board" }).click();
   await page.getByRole("heading", { name: "My Daily Becoming" }).waitFor();
 }
+
+/** Asks the practice database directly. */
+export const sql = (query, user = "supabase_admin") => execFileSync("docker", ["exec", "-e", "PGPASSWORD=practice-only", "bb-db", "psql", "-h", "127.0.0.1",
+  "-U", user, "-d", "postgres", "-v", "ON_ERROR_STOP=1", "-qAtc", query], { encoding: "utf8" }).trim();

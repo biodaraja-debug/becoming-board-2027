@@ -1,4 +1,4 @@
-import { essentialsKept, type Tick } from "./calc";
+import { essentialsKept, type EssentialPeriod, type Tick } from "./calc";
 import type { Application } from "./career";
 import type { Day } from "./dates";
 import type { Transaction } from "./money";
@@ -68,7 +68,7 @@ export function restrategise(
 
 /** The automatic numbers for one quarter. Null means the quarter has not begun, or there is nothing to count. */
 export function quarterFacts(quarter: number, today: Day, data: {
-  goals: Goal[]; startingCents: number; transactions: Transaction[]; applications: Application[]; ticks: Tick[]; essentialIds: string[];
+  goals: Goal[]; startingCents: number; transactions: Transaction[]; applications: Application[]; ticks: Tick[]; essentials: EssentialPeriod[];
 }) {
   const { from, to } = QUARTERS[quarter - 1];
   const goals = data.goals.filter((g) => g.quarter === quarter);
@@ -81,6 +81,6 @@ export function quarterFacts(quarter: number, today: Day, data: {
     savings: begun ? data.transactions.filter((t) => t.day <= to)
       .reduce((sum, t) => sum + (t.direction === "In" ? t.amount_cents : -t.amount_cents), data.startingCents) : null,
     sent: data.applications.filter((a) => a.status !== "To apply" && a.sent_on && a.sent_on >= from && a.sent_on <= to).length,
-    essentials: begun ? essentialsKept(data.ticks, data.essentialIds, from, to, today) : null,
+    essentials: begun ? essentialsKept(data.ticks, data.essentials, from, to, today) : null,
   };
 }

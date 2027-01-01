@@ -11,20 +11,16 @@ import { PageHeader } from "@/components/PageHeader";
 import { RowsSaveBar, useRows, useSaver, useToday } from "@/components/Rows";
 import { SectionTitle } from "@/components/SectionTitle";
 import { Tile } from "@/components/Tile";
-import { formatEuros, type Tick } from "@/lib/calc";
+import { formatEuros, type EssentialPeriod, type Tick } from "@/lib/calc";
 import type { Application } from "@/lib/career";
+import { goalSlices } from "@/lib/dashboard";
 import type { Day } from "@/lib/dates";
 import {
-  countStatuses, currentQuarter, quarterFacts, QUARTERS,
-  type Goal, type GoalHistory, type GoalStatus, type QuarterReview,
+  currentQuarter, quarterFacts, QUARTERS,
+  type Goal, type GoalHistory, type QuarterReview,
 } from "@/lib/goals";
 import type { Transaction } from "@/lib/money";
 
-/** Checked so each pair can be told apart by people with colour blindness. Grey means waiting. */
-export const GOAL_STATUS_COLOUR: Record<GoalStatus, string> = {
-  "Done": "#0F7A5C", "In progress": "#3457C4", "Restrategise": "#C4501F", "Not started": "#8E7F9B",
-};
-const ORDER: GoalStatus[] = ["Done", "In progress", "Restrategise", "Not started"];
 const QUESTIONS = [
   { field: "achieved", question: "What have I achieved?" },
   { field: "how_near", question: "How near am I to my final goal?" },
@@ -34,7 +30,7 @@ const reviewId = (r: QuarterReview) => String(r.quarter);
 
 export function QuartersBoard(props: {
   timezone: string; startingCents: number; today: Day; goals: Goal[]; history: GoalHistory[]; reviews: QuarterReview[];
-  transactions: Transaction[]; applications: Application[]; ticks: Tick[]; essentialIds: string[];
+  transactions: Transaction[]; applications: Application[]; ticks: Tick[]; essentials: EssentialPeriod[];
 }) {
   const saver = useSaver();
   const today = useToday(props.timezone, props.today);
@@ -58,7 +54,6 @@ export function QuartersBoard(props: {
           const facts = quarterFacts(q.quarter, today, { ...props, goals, transactions, applications });
           const mine = goals.filter((g) => g.quarter === q.quarter);
           const waiting = mine.filter((g) => g.status !== "Done");
-          const counts = countStatuses(mine);
           const review = reviews.find((r) => r.quarter === q.quarter) ?? { quarter: q.quarter, achieved: "", how_near: "", restrategise: "" };
           const open = opened[q.quarter] ?? q.quarter === currentQuarter(today);
           const soFar = facts.finished ? "" : " so far";
@@ -85,7 +80,7 @@ export function QuartersBoard(props: {
 
                   <h3 className="font-head mt-6 mb-3 text-xl font-semibold">Goals <em>by status</em></h3>
                   <Donut centre={`${facts.done} of ${facts.total}`} caption="goals done" empty="No goals in this quarter yet."
-                    slices={ORDER.map((status) => ({ name: status, colour: GOAL_STATUS_COLOUR[status], value: counts.find((c) => c.status === status)!.count }))} />
+                    slices={goalSlices(mine)} />
 
                   <h3 className="font-head mt-6 text-xl font-semibold">My <em>look-back</em></h3>
                   {QUESTIONS.map(({ field, question }) => (

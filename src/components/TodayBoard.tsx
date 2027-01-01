@@ -2,25 +2,25 @@
 
 import {
   Check, ChevronDown, ChevronLeft, ChevronRight, Flower2, NotebookPen, PenLine, Sprout, Star,
-  type LucideIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Butterfly } from "@/components/Butterfly";
 import { Celebration } from "@/components/Celebration";
 import { PageHeader } from "@/components/PageHeader";
 import { SaveBar } from "@/components/SaveBar";
+import { useRows } from "@/components/Rows";
 import { SectionTitle } from "@/components/SectionTitle";
-import { essentialsDone } from "@/lib/calc";
+import { StepButton } from "@/components/StepButton";
+import { essentialsDone, wasEssential, type EssentialPeriod } from "@/lib/calc";
 import { addDays, BOARD_START, formatDay, isDay, todayIn, type Day } from "@/lib/dates";
 import {
   DaySaver, EMPTY_TEXTS, unsavedKey,
   type DayBackend, type DayData, type SaveStatus, type TextField,
 } from "@/lib/daySaver";
 import { HabitIcon } from "@/lib/habitIcons";
+import { habitId, type Habit } from "@/lib/habits";
 import { createClient } from "@/lib/supabase/client";
 import { AREA_COLOURS } from "@/lib/theme";
-
-export type Habit = { id: string; emoji: string; name: string; area: string; is_essential: boolean };
 
 const FIRST_DAY: Day = "2026-12-01"; // December 2026 is open for practice; it never counts.
 const JOURNAL: { field: TextField; question: string }[] = [
@@ -56,7 +56,9 @@ async function fetchDay(supabase: Client, day: Day): Promise<DayData> {
   return { texts: entry.data ?? EMPTY_TEXTS, ticked: ticks.data.map((t) => t.habit_id as string) };
 }
 
-export function TodayBoard({ userId, timezone, habits }: { userId: string; timezone: string; habits: Habit[] }) {
+export function TodayBoard(props: { userId: string; timezone: string; habits: Habit[]; periods: EssentialPeriod[] }) {
+  const { userId, timezone, periods } = props;
+  const habits = useRows("habits", props.habits, habitId).sort((a, b) => a.sort_order - b.sort_order);
   const [today, setToday] = useState(() => todayIn(timezone));
   const [day, setDay] = useState(today);
   const [data, setData] = useState<DayData | null>(null);
@@ -123,8 +125,10 @@ export function TodayBoard({ userId, timezone, habits }: { userId: string; timez
     };
   }, [supabase, userId, timezone, load, goTo]);
 
-  const essentials = habits.filter((h) => h.is_essential);
-  const bonuses = habits.filter((h) => !h.is_essential);
+  // A past day keeps the essentials I had then, even if I have changed them since.
+  const past = day < today && day >= BOARD_START;
+  const essentials = habits.filter((h) => (past ? wasEssential(periods, h.id, day) : h.is_essential && !h.archived_at));
+  const bonuses = habits.filter((h) => !h.archived_at && !essentials.includes(h));
   const ticked = new Set(data?.ticked);
   const done = essentialsDone(essentials.map((h) => h.id), ticked);
   const extras = bonuses.filter((h) => ticked.has(h.id)).length;
@@ -148,12 +152,12 @@ export function TodayBoard({ userId, timezone, habits }: { userId: string; timez
     <>
       <PageHeader of="today" title={<>My Daily <em>Becoming</em></>}>
         <div className="mt-4 flex items-center gap-2">
-          <DayButton label="Previous day" onClick={() => goTo(addDays(day, -1))} disabled={day <= FIRST_DAY} icon={ChevronLeft} />
+          <StepButton label="Previous day" onClick={() => goTo(addDays(day, -1))} disabled={day <= FIRST_DAY} icon={ChevronLeft} />
           <div className="min-w-0 flex-1 text-center">
             <p className="font-head text-xl leading-tight font-semibold">{formatDay(day, { weekday: "long", day: "numeric", month: "long" })}</p>
             <p className="italic">{isToday ? "Today" : "Editing a past day"}</p>
           </div>
-          <DayButton label="Next day" onClick={() => goTo(addDays(day, 1))} disabled={day >= today} icon={ChevronRight} />
+          <StepButton label="Next day" onClick={() => goTo(addDays(day, 1))} disabled={day >= today} icon={ChevronRight} />
         </div>
         <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
           <label className="flex min-h-11 items-center gap-2 text-sm font-semibold">
@@ -262,15 +266,6 @@ export function TodayBoard({ userId, timezone, habits }: { userId: string; timez
       </div>
       {celebrating > 0 && <Celebration key={celebrating} />}
     </>
-  );
-}
-
-function DayButton({ label, icon: Icon, ...rest }: { label: string; icon: LucideIcon; onClick: () => void; disabled: boolean }) {
-  return (
-    <button aria-label={label} {...rest}
-      className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white text-plum disabled:opacity-40">
-      <Icon aria-hidden strokeWidth={1.5} className="size-6" />
-    </button>
   );
 }
 

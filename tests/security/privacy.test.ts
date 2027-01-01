@@ -23,6 +23,9 @@ const TABLES = {
   transactions: { day: "2027-01-05", category: "Stipend", direction: "In", amount_cents: 100 },
   planned_months: { month: "2027-06-01", planned_in_cents: 1, planned_out_cents: 1 },
   applications: { organisation: "x", type: "Internship" },
+  essential_periods: { from_day: "2027-02-01" },
+  reminder_settings: { kind: "weekly", send_at: "10:00" },
+  reminder_log: { kind: "weekly", local_day: "2027-01-03" },
 } as const;
 
 async function login(email: string): Promise<SupabaseClient> {
@@ -55,11 +58,13 @@ beforeAll(async () => {
   const habit = (await owner.from("habits").select("id").limit(1).single()).data!.id;
   const goal = (await owner.from("goals").select("id").limit(1).single()).data!.id;
   for (const [table, row] of Object.entries(TABLES)) {
-    if (["settings", "habits", "goals", "planned_months"].includes(table)) continue;
+    if (["settings", "habits", "goals", "planned_months", "essential_periods", "reminder_settings", "reminder_log"].includes(table)) continue;
     const extra = table === "habit_ticks" ? { habit_id: habit } : table === "goal_history" ? { goal_id: goal } : {};
     const { error } = await owner.from(table).insert({ ...row, ...extra });
     if (error) throw new Error(`${table}: ${error.message}`);
   }
+
+  sql(`insert into public.reminder_log (user_id, kind, local_day) values ('${ownerId}', 'weekly', '2027-01-03')`);
 
   // The real site refuses a second account, so the guard is lifted briefly to make a stranger.
   sql("alter table auth.users disable trigger becoming_board_only_one_owner");
@@ -109,6 +114,24 @@ test.each(Object.keys(TABLES))("%s: someone who is not logged in gets nothing", 
   const { data, error } = await guest().from(table).select("*");
   expect(data).toBeNull();
   expect(error?.code).toBe("42501");
+});
+
+test("the scores' history and the reminder log are written only by the database", async () => {
+  const habit = sql(`select id from public.habits where user_id = '${ownerId}' limit 1`);
+  expect((await owner.from("essential_periods").insert({ user_id: ownerId, habit_id: habit, from_day: "2027-03-01" })).error?.code).toBe("42501");
+  expect((await owner.from("reminder_log").update({ sent_at: null }).eq("user_id", ownerId)).error?.code).toBe("42501");
+});
+
+test("nobody can ask for reminders without the database's own password", async () => {
+  for (const client of [guest(), owner, stranger]) {
+    for (const call of [client.rpc("claim_reminders", { token: "guess" }), client.rpc("reminder_sent", { token: "guess", reminder: crypto.randomUUID() })]) {
+      const { data, error } = await call;
+      expect(data).toBeNull();
+      expect(error?.code).toBe("42501");
+    }
+  }
+  const hidden = await guest().schema("private" as "public").from("reminder_setup").select("*");
+  expect(hidden.error).not.toBeNull();
 });
 
 test("a second user cannot attach a tick to my habit or take over my rows", async () => {

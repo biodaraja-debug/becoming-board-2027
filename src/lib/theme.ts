@@ -16,22 +16,20 @@ type Page = {
   /** Text colour that is easy to read on `main`. */
   ink: string;
   tint: string;
-  /** The build stage that adds the page, until it is ready. */
-  stage?: number;
 };
 
 const WHITE = "#FFFFFF";
 
 export const PAGES: Page[] = [
   { key: "today", href: "/", label: "Today", icon: Sun, main: "#B23A12", ink: WHITE, tint: "#FBDCCB" },
-  { key: "dashboard", href: "/dashboard", label: "Dashboard", icon: House, main: "#9E1B50", ink: WHITE, tint: "#F8CFDE", stage: 4 },
-  { key: "weekly", href: "/weekly", label: "Weekly", icon: CalendarDays, main: "#8A6000", ink: WHITE, tint: "#FBE6AE", stage: 4 },
-  { key: "monthly", href: "/monthly", label: "Monthly", icon: Gem, main: "#0B6B50", ink: WHITE, tint: "#BFE8DA", stage: 4 },
+  { key: "dashboard", href: "/dashboard", label: "Dashboard", icon: House, main: "#9E1B50", ink: WHITE, tint: "#F8CFDE" },
+  { key: "weekly", href: "/weekly", label: "Weekly", icon: CalendarDays, main: "#8A6000", ink: WHITE, tint: "#FBE6AE" },
+  { key: "monthly", href: "/monthly", label: "Monthly", icon: Gem, main: "#0B6B50", ink: WHITE, tint: "#BFE8DA" },
   { key: "goals", href: "/goals", label: "Goals", icon: Target, main: "#0A6570", ink: WHITE, tint: "#C3E8EC" },
   { key: "quarters", href: "/quarters", label: "Quarters", icon: Compass, main: "#1F3F9E", ink: WHITE, tint: "#C9D6FA" },
   { key: "money", href: "/money", label: "Money", icon: WalletMinimal, main: "#55198A", ink: WHITE, tint: "#E0CDF5" },
   { key: "career", href: "/career", label: "Career", icon: BriefcaseBusiness, main: "#9B1628", ink: WHITE, tint: "#F8D0CE" },
-  { key: "settings", href: "/settings", label: "Settings", icon: SlidersHorizontal, main: "#5A4A66", ink: WHITE, tint: "#E2DAE8", stage: 5 },
+  { key: "settings", href: "/settings", label: "Settings", icon: SlidersHorizontal, main: "#5A4A66", ink: WHITE, tint: "#E2DAE8" },
 ];
 
 export const page = (key: PageKey) => PAGES.find((p) => p.key === key)!;

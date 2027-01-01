@@ -16,7 +16,6 @@ export default async function More() {
                 <p.icon aria-hidden strokeWidth={1.5} className="size-6" />
               </span>
               <span className="font-head text-xl font-semibold">{p.label}</span>
-              {p.stage && <span className="text-sm italic">Arrives in Stage {p.stage}</span>}
             </Link>
           </li>
         ))}

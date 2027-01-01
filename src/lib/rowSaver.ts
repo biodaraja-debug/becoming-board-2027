@@ -1,7 +1,8 @@
 import type { SaveStatus } from "./daySaver";
 
 export type Table =
-  | "transactions" | "planned_months" | "applications" | "goals" | "goal_history" | "quarter_reviews";
+  | "transactions" | "planned_months" | "applications" | "goals" | "goal_history" | "quarter_reviews"
+  | "weekly_reviews" | "monthly_scores" | "habits" | "settings" | "reminder_settings";
 export type Change = { table: Table; id: string; row: object | null };
 type Saved = Change & { savedAt: string | null };
 export type SaverState = {

@@ -43,7 +43,8 @@ export async function proxy(request: NextRequest) {
 
   const { data } = await supabase.auth.getClaims();
   const { pathname } = request.nextUrl;
-  const isPublic = pathname === "/login" || pathname.startsWith("/auth/");
+  // The reminders address checks its own password.
+  const isPublic = pathname === "/login" || pathname.startsWith("/auth/") || pathname === "/api/reminders";
 
   if (!data && !isPublic) response = redirectTo("/login", request, response);
   else if (data && pathname === "/login") response = redirectTo("/", request, response);
@@ -59,5 +60,5 @@ function redirectTo(path: string, request: NextRequest, from: NextResponse) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|robots.txt|favicon.ico|icon.svg).*)"],
+  matcher: ["/((?!_next/static|_next/image|robots.txt|favicon.ico|icon.svg|apple-icon.png|icon-192.png|icon-512.png|icon-maskable.png|manifest.webmanifest).*)"],
 };
